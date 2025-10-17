@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 小红书用户模型
+model XhsUser {
+  id             Int      @id @default(autoincrement())
+  userId         String   @unique @map("user_id")
+  nickname       String?
+  avatar         String?
+  ipLocation     String?  @map("ip_location")
+  desc           String?  @map("description")
+
+  // 统计信息
+  noteCount      Int      @default(0) @map("note_count")
+  followCount    String?  @map("follow_count")
+  fansCount      String?  @map("fans_count")
+  interactionCount String? @map("interaction_count")
+
+  addTs          BigInt?  @map("add_ts")
+  lastModifyTs   BigInt?  @map("last_modify_ts")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  // 关联关系
+  notes          XhsNote[]
+
+  @@map("xhs_user")
+}
+
+// 小红书笔记模型
+model XhsNote {
+  id              Int      @id @default(autoincrement())
+  noteId          String   @unique @map("note_id")
+  userId          String   @map("user_id")
+
+  // 用户信息改为关联关系，不再冗余存储
+  ipLocation      String?  @map("ip_location")
+
+  type            String?  // "normal" or "video"
+  title           String?
+  desc            String?  @map("description")
+  videoUrl        String?  @map("video_url")
+  time            BigInt?
+  lastUpdateTime  BigInt?  @map("last_update_time")
+  likedCount      String?  @map("liked_count")
+  collectedCount  String?  @map("collected_count")
+  commentCount    String?  @map("comment_count")
+  shareCount      String?  @map("share_count")
+  imageList       String?  @map("image_list") // JSON string
+  tagList         String?  @map("tag_list")   // JSON string
+  noteUrl         String?  @map("note_url")
+  sourceKeyword   String?  @map("source_keyword")
+  xsecToken       String?  @map("xsec_token")
+  addTs           BigInt?  @map("add_ts")
+  lastModifyTs    BigInt?  @map("last_modify_ts")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  // 关联关系
+  user            XhsUser  @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  comments        XhsNoteComment[]
+
+  // 性能优化索引
+  @@index([userId])              // 按用户查询笔记
+  @@index([userId, noteId])      // 按用户去重（复合索引）
+  @@map("xhs_note")
+}
+
+// 小红书评论模型
+model XhsNoteComment {
+  id               Int      @id @default(autoincrement())
+  commentId        String   @unique @map("comment_id")
+  noteId           String   @map("note_id")
+  userId           String   @map("user_id")
+  nickname         String?
+  avatar           String?
+  ipLocation       String?  @map("ip_location")
+  content          String?
+  createTime       BigInt?  @map("create_time")
+  subCommentCount  Int?     @map("sub_comment_count")
+  likeCount        String?  @map("like_count")
+  pictures         String?  // JSON string
+  parentCommentId  String?  @map("parent_comment_id")
+  addTs            BigInt?  @map("add_ts")
+  lastModifyTs     BigInt?  @map("last_modify_ts")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  note XhsNote @relation(fields: [noteId], references: [noteId], onDelete: Cascade)
+
+  @@index([noteId])
+  @@map("xhs_note_comment")
+}

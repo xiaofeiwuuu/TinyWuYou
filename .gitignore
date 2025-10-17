@@ -1,0 +1,45 @@
+# Dependencies
+node_modules
+.pnpm-store
+.pnpm-debug.log
+
+# Build output
+dist
+out
+build
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Logs
+*.log*
+logs
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Cache
+.eslintcache
+*.cache
+
+# Prisma
+/src/generated/prisma
+
+# Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# User data (cookies, state)
+cookies.json
+playwright-state.json
